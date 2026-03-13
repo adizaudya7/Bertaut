@@ -1,0 +1,1313 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Bertaut</title>
+<meta name="description" content="Bertaut — Aplikasi untuk pasangan yang saling terhubung">
+<meta name="theme-color" content="#E8A4B8">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Bertaut">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --rose: #E8A4B8;
+  --rose-deep: #D4789A;
+  --rose-light: #F5D0DC;
+  --rose-pale: #FDF0F4;
+  --blush: #F9E4EC;
+  --mauve: #C4849E;
+  --cream: #FEF8F5;
+  --charcoal: #2D2228;
+  --warm-gray: #7A6670;
+  --light-gray: #EDE5E9;
+  --white: #FFFFFF;
+  --shadow: 0 4px 24px rgba(212,120,154,0.12);
+  --shadow-lg: 0 8px 40px rgba(212,120,154,0.18);
+  --radius: 20px;
+  --radius-sm: 12px;
+  --font-display: 'Cormorant Garamond', serif;
+  --font-body: 'DM Sans', sans-serif;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+html, body {
+  height: 100%;
+  font-family: var(--font-body);
+  background: var(--cream);
+  color: var(--charcoal);
+  overflow: hidden;
+}
+
+/* ─── SCREENS ─── */
+.screen {
+  position: fixed;
+  inset: 0;
+  display: none;
+  flex-direction: column;
+  background: var(--cream);
+  overflow: hidden;
+}
+.screen.active { display: flex; }
+
+/* ─── SPLASH ─── */
+#splash {
+  background: linear-gradient(145deg, #FDF0F4 0%, #F9E4EC 50%, #FAEEF5 100%);
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+}
+.splash-logo {
+  width: 80px; height: 80px;
+  background: linear-gradient(135deg, var(--rose-deep), var(--mauve));
+  border-radius: 28px;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 12px 40px rgba(212,120,154,0.35);
+  animation: splashPop 0.6s cubic-bezier(0.34,1.56,0.64,1) forwards;
+}
+.splash-logo svg { width: 42px; height: 42px; }
+.splash-title {
+  font-family: var(--font-display);
+  font-size: 42px; font-weight: 300; letter-spacing: 3px;
+  color: var(--charcoal);
+  animation: fadeUp 0.6s 0.3s ease both;
+}
+.splash-sub {
+  font-size: 13px; color: var(--warm-gray); letter-spacing: 1.5px;
+  animation: fadeUp 0.6s 0.5s ease both;
+}
+@keyframes splashPop { from { transform: scale(0.4); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+@keyframes fadeUp { from { transform: translateY(12px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+/* ─── AUTH ─── */
+#auth {
+  background: linear-gradient(160deg, #FDF0F4 0%, var(--cream) 60%);
+  overflow-y: auto;
+}
+.auth-header {
+  padding: 60px 28px 24px;
+  text-align: center;
+}
+.auth-logo {
+  width: 64px; height: 64px;
+  background: linear-gradient(135deg, var(--rose-deep), var(--mauve));
+  border-radius: 22px;
+  display: inline-flex; align-items: center; justify-content: center;
+  box-shadow: var(--shadow);
+  margin-bottom: 20px;
+}
+.auth-logo svg { width: 34px; height: 34px; }
+.auth-title { font-family: var(--font-display); font-size: 34px; font-weight: 300; letter-spacing: 2px; color: var(--charcoal); }
+.auth-sub { font-size: 13px; color: var(--warm-gray); margin-top: 6px; }
+.auth-card {
+  margin: 0 20px 32px;
+  background: var(--white);
+  border-radius: var(--radius);
+  padding: 28px 24px;
+  box-shadow: var(--shadow);
+}
+.auth-tabs { display: flex; gap: 4px; background: var(--blush); border-radius: 12px; padding: 4px; margin-bottom: 24px; }
+.auth-tab {
+  flex: 1; padding: 9px; text-align: center; border-radius: 9px;
+  font-size: 13px; font-weight: 500; color: var(--warm-gray);
+  cursor: pointer; transition: all 0.2s;
+}
+.auth-tab.active { background: var(--white); color: var(--rose-deep); box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+.form-group { margin-bottom: 16px; }
+.form-label { font-size: 11px; font-weight: 600; color: var(--warm-gray); letter-spacing: 0.8px; text-transform: uppercase; margin-bottom: 6px; display: block; }
+.form-input {
+  width: 100%; padding: 13px 16px;
+  background: var(--rose-pale); border: 1.5px solid transparent;
+  border-radius: var(--radius-sm); font-family: var(--font-body); font-size: 14px; color: var(--charcoal);
+  outline: none; transition: all 0.2s;
+}
+.form-input:focus { border-color: var(--rose); background: var(--white); }
+.gender-select { display: flex; gap: 10px; }
+.gender-btn {
+  flex: 1; padding: 11px; border-radius: var(--radius-sm);
+  border: 1.5px solid var(--light-gray); background: var(--white);
+  font-family: var(--font-body); font-size: 13px; color: var(--warm-gray);
+  cursor: pointer; transition: all 0.2s; display: flex; align-items: center; justify-content: center; gap: 6px;
+}
+.gender-btn.selected { border-color: var(--rose-deep); background: var(--rose-pale); color: var(--rose-deep); }
+.gender-btn svg { width: 16px; height: 16px; }
+.btn-primary {
+  width: 100%; padding: 15px;
+  background: linear-gradient(135deg, var(--rose-deep), var(--mauve));
+  border: none; border-radius: var(--radius-sm); color: var(--white);
+  font-family: var(--font-body); font-size: 15px; font-weight: 600;
+  cursor: pointer; letter-spacing: 0.3px; transition: all 0.2s; margin-top: 8px;
+  box-shadow: 0 4px 16px rgba(212,120,154,0.35);
+}
+.btn-primary:active { transform: scale(0.98); }
+.auth-pair-info {
+  background: var(--blush); border-radius: 12px; padding: 14px 16px;
+  font-size: 12px; color: var(--warm-gray); line-height: 1.6; margin-top: 12px;
+  border: 1px solid var(--rose-light);
+}
+
+/* ─── MAIN LAYOUT ─── */
+#main { flex-direction: column; }
+.topbar {
+  padding: 52px 24px 16px;
+  background: var(--white);
+  border-bottom: 1px solid var(--light-gray);
+  flex-shrink: 0;
+}
+.topbar-row { display: flex; align-items: center; justify-content: space-between; }
+.topbar-greeting { font-size: 12px; color: var(--warm-gray); }
+.topbar-name { font-family: var(--font-display); font-size: 26px; font-weight: 400; color: var(--charcoal); margin-top: 2px; }
+.topbar-avatar {
+  width: 42px; height: 42px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--rose-deep), var(--mauve));
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-display); font-size: 18px; color: var(--white); font-weight: 300;
+}
+.page-content { flex: 1; overflow-y: auto; padding: 20px 20px 100px; }
+.page-content::-webkit-scrollbar { display: none; }
+
+/* ─── BOTTOM NAV ─── */
+.bottom-nav {
+  position: fixed; bottom: 0; left: 0; right: 0;
+  background: var(--white); border-top: 1px solid var(--light-gray);
+  padding: 10px 0 28px;
+  display: flex; z-index: 100;
+}
+.nav-item {
+  flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px;
+  cursor: pointer; padding: 6px 0; transition: all 0.2s;
+  -webkit-tap-highlight-color: transparent;
+}
+.nav-icon { width: 22px; height: 22px; color: var(--light-gray); transition: color 0.2s; }
+.nav-label { font-size: 10px; color: var(--light-gray); font-weight: 500; transition: color 0.2s; letter-spacing: 0.3px; }
+.nav-item.active .nav-icon { color: var(--rose-deep); }
+.nav-item.active .nav-label { color: var(--rose-deep); }
+
+/* ─── CARDS ─── */
+.card {
+  background: var(--white); border-radius: var(--radius);
+  box-shadow: var(--shadow); overflow: hidden; margin-bottom: 16px;
+}
+.card-header { padding: 20px 20px 0; display: flex; align-items: center; justify-content: space-between; }
+.card-title { font-size: 11px; font-weight: 600; color: var(--warm-gray); letter-spacing: 1px; text-transform: uppercase; }
+.card-body { padding: 16px 20px 20px; }
+.section-title { font-family: var(--font-display); font-size: 24px; font-weight: 400; color: var(--charcoal); margin-bottom: 16px; }
+
+/* ─── COUPLE BOND CARD ─── */
+.bond-card {
+  background: linear-gradient(135deg, var(--rose-deep) 0%, var(--mauve) 100%);
+  border-radius: var(--radius); padding: 24px 20px; margin-bottom: 16px;
+  color: var(--white); position: relative; overflow: hidden;
+}
+.bond-card::before {
+  content: ''; position: absolute; top: -30px; right: -30px;
+  width: 120px; height: 120px; border-radius: 50%;
+  background: rgba(255,255,255,0.08);
+}
+.bond-card::after {
+  content: ''; position: absolute; bottom: -40px; left: -20px;
+  width: 150px; height: 150px; border-radius: 50%;
+  background: rgba(255,255,255,0.05);
+}
+.bond-duration { font-family: var(--font-display); font-size: 48px; font-weight: 300; line-height: 1; }
+.bond-label { font-size: 12px; opacity: 0.8; letter-spacing: 1px; margin-top: 4px; }
+.bond-partners { display: flex; align-items: center; gap: 12px; margin-top: 20px; }
+.partner-pill {
+  background: rgba(255,255,255,0.2); backdrop-filter: blur(4px);
+  border-radius: 100px; padding: 8px 16px; font-size: 13px; font-weight: 500;
+  display: flex; align-items: center; gap: 6px;
+}
+.partner-pill svg { width: 14px; height: 14px; }
+.bond-heart { margin: 0 auto; display: flex; align-items: center; justify-content: center; }
+.bond-heart svg { width: 20px; height: 20px; }
+
+/* ─── QUIZ CARD ─── */
+.quiz-card {
+  background: var(--white); border-radius: var(--radius);
+  box-shadow: var(--shadow); margin-bottom: 16px; overflow: hidden;
+}
+.quiz-header {
+  background: linear-gradient(135deg, #F9E4EC, #FDF0F4);
+  padding: 20px; display: flex; align-items: center; gap: 14px;
+}
+.quiz-icon {
+  width: 44px; height: 44px; background: var(--white);
+  border-radius: 14px; display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 2px 12px rgba(212,120,154,0.2);
+}
+.quiz-icon svg { width: 22px; height: 22px; color: var(--rose-deep); }
+.quiz-meta {}
+.quiz-meta h3 { font-size: 15px; font-weight: 600; color: var(--charcoal); }
+.quiz-meta p { font-size: 12px; color: var(--warm-gray); margin-top: 2px; }
+.quiz-progress { padding: 16px 20px; }
+.progress-bar { height: 6px; background: var(--blush); border-radius: 100px; overflow: hidden; }
+.progress-fill { height: 100%; background: linear-gradient(90deg, var(--rose-deep), var(--mauve)); border-radius: 100px; transition: width 0.5s ease; }
+.progress-text { font-size: 11px; color: var(--warm-gray); margin-top: 8px; }
+
+/* ─── MOOD ─── */
+.mood-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+.mood-item {
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+  padding: 12px 6px; border-radius: var(--radius-sm); cursor: pointer;
+  border: 2px solid transparent; transition: all 0.2s; background: var(--rose-pale);
+}
+.mood-item.selected { border-color: var(--rose-deep); background: var(--blush); }
+.mood-item svg { width: 28px; height: 28px; }
+.mood-label { font-size: 9px; font-weight: 500; color: var(--warm-gray); text-align: center; }
+
+/* ─── NOTES ─── */
+.note-item {
+  padding: 16px; background: var(--rose-pale); border-radius: var(--radius-sm);
+  margin-bottom: 10px; border-left: 3px solid var(--rose);
+}
+.note-date { font-size: 10px; color: var(--warm-gray); margin-bottom: 4px; }
+.note-text { font-size: 13px; color: var(--charcoal); line-height: 1.5; }
+.note-author { font-size: 10px; color: var(--rose-deep); margin-top: 6px; font-weight: 500; }
+textarea.form-input { min-height: 90px; resize: none; }
+
+/* ─── PLAYLIST ─── */
+.playlist-item {
+  display: flex; align-items: center; gap: 14px;
+  padding: 12px 16px; background: var(--white);
+  border-radius: var(--radius-sm); margin-bottom: 10px;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.04); border: 1px solid var(--light-gray);
+}
+.playlist-thumb {
+  width: 48px; height: 48px; border-radius: 10px;
+  background: linear-gradient(135deg, var(--rose-light), var(--blush));
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.playlist-thumb svg { width: 22px; height: 22px; color: var(--rose-deep); }
+.playlist-info { flex: 1; min-width: 0; }
+.playlist-title { font-size: 13px; font-weight: 500; color: var(--charcoal); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.playlist-sub { font-size: 11px; color: var(--warm-gray); margin-top: 2px; }
+.playlist-added { font-size: 10px; color: var(--rose-deep); }
+.play-btn {
+  width: 36px; height: 36px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--rose-deep), var(--mauve));
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; flex-shrink: 0; border: none;
+  box-shadow: 0 3px 10px rgba(212,120,154,0.35);
+}
+.play-btn svg { width: 16px; height: 16px; color: var(--white); margin-left: 2px; }
+
+/* ─── HEALTH ─── */
+.health-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+.health-chip {
+  background: var(--white); border-radius: var(--radius-sm);
+  padding: 16px 14px; box-shadow: 0 2px 12px rgba(0,0,0,0.05);
+  border: 1px solid var(--light-gray);
+}
+.health-chip-icon { width: 36px; height: 36px; border-radius: 10px; display: flex; align-items: center; justify-content: center; margin-bottom: 10px; }
+.health-chip-icon.pink { background: var(--rose-pale); }
+.health-chip-icon.blue { background: #EEF4FF; }
+.health-chip-icon svg { width: 18px; height: 18px; }
+.health-chip-icon.pink svg { color: var(--rose-deep); }
+.health-chip-icon.blue svg { color: #5B8DEF; }
+.health-chip h4 { font-size: 12px; font-weight: 600; color: var(--charcoal); }
+.health-chip p { font-size: 11px; color: var(--warm-gray); margin-top: 3px; }
+
+/* ─── CYCLE TRACKER ─── */
+.cycle-card {
+  background: linear-gradient(135deg, #FFF0F5, #FDF0F4);
+  border-radius: var(--radius); padding: 20px; margin-bottom: 16px;
+  border: 1px solid var(--rose-light);
+}
+.cycle-phase-badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: var(--white); border-radius: 100px; padding: 6px 14px;
+  font-size: 12px; font-weight: 600; color: var(--rose-deep);
+  box-shadow: 0 2px 8px rgba(212,120,154,0.2); margin-bottom: 14px;
+}
+.cycle-phase-badge .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--rose-deep); }
+.cycle-days-row { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; }
+.cycle-days-row::-webkit-scrollbar { display: none; }
+.cycle-day {
+  min-width: 40px; height: 52px; border-radius: 12px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  background: var(--white); border: 1.5px solid transparent; cursor: pointer; flex-shrink: 0;
+  transition: all 0.2s;
+}
+.cycle-day.today { border-color: var(--rose-deep); background: var(--rose-pale); }
+.cycle-day.period { background: var(--rose-deep); }
+.cycle-day.fertile { background: var(--rose-light); border-color: var(--rose); }
+.cycle-day.ovulation { background: var(--mauve); }
+.cycle-day-num { font-size: 13px; font-weight: 600; color: var(--charcoal); }
+.cycle-day.period .cycle-day-num, .cycle-day.ovulation .cycle-day-num { color: var(--white); }
+.cycle-day-dot { width: 5px; height: 5px; border-radius: 50%; background: transparent; }
+.cycle-day.period .cycle-day-dot { background: rgba(255,255,255,0.6); }
+
+/* ─── HORMONE CHART ─── */
+.hormone-chart-wrap { position: relative; height: 120px; margin: 8px 0 16px; }
+.hormone-labels { display: flex; gap: 12px; flex-wrap: wrap; }
+.hormone-label { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--warm-gray); }
+.hormone-label .swatch { width: 10px; height: 10px; border-radius: 3px; }
+
+/* ─── MODE TOGGLE ─── */
+.mode-toggle-wrap { display: flex; gap: 10px; margin-bottom: 16px; }
+.mode-btn {
+  flex: 1; padding: 12px; border-radius: var(--radius-sm);
+  border: 2px solid var(--light-gray); background: var(--white);
+  font-family: var(--font-body); font-size: 12px; font-weight: 600; color: var(--warm-gray);
+  cursor: pointer; transition: all 0.2s; display: flex; flex-direction: column; align-items: center; gap: 6px;
+}
+.mode-btn svg { width: 20px; height: 20px; }
+.mode-btn.active { border-color: var(--rose-deep); background: var(--rose-pale); color: var(--rose-deep); }
+
+/* ─── TIP CARD ─── */
+.tip-card {
+  background: var(--white); border-radius: var(--radius-sm);
+  padding: 14px 16px; margin-bottom: 10px; display: flex; gap: 12px; align-items: flex-start;
+  border-left: 3px solid var(--rose);
+}
+.tip-num { font-family: var(--font-display); font-size: 22px; color: var(--rose-light); font-weight: 300; line-height: 1; flex-shrink: 0; }
+.tip-text { font-size: 12px; color: var(--warm-gray); line-height: 1.6; }
+.tip-text strong { color: var(--charcoal); display: block; margin-bottom: 2px; font-size: 13px; }
+
+/* ─── BIND FEATURE ─── */
+.bind-card {
+  background: linear-gradient(135deg, var(--rose-deep), var(--mauve));
+  border-radius: var(--radius); padding: 24px 20px; margin-bottom: 16px; color: var(--white);
+}
+.bind-code { font-family: 'Courier New', monospace; font-size: 28px; font-weight: 700; letter-spacing: 8px; text-align: center; margin: 16px 0; opacity: 0.95; }
+.bind-status { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 12px; opacity: 0.85; }
+.bind-dot { width: 8px; height: 8px; border-radius: 50%; background: #7DFF8A; animation: pulse 2s infinite; }
+@keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.4; } }
+.btn-outline {
+  width: 100%; padding: 13px;
+  background: transparent; border: 1.5px solid var(--rose);
+  border-radius: var(--radius-sm); color: var(--rose-deep);
+  font-family: var(--font-body); font-size: 14px; font-weight: 500;
+  cursor: pointer; transition: all 0.2s; margin-top: 10px;
+}
+.btn-outline:active { background: var(--rose-pale); }
+
+/* ─── PROFILE ─── */
+.profile-header {
+  background: linear-gradient(160deg, #FDF0F4, var(--cream));
+  padding: 30px 20px 20px; text-align: center;
+}
+.profile-avatar-wrap { position: relative; display: inline-block; margin-bottom: 12px; }
+.profile-avatar {
+  width: 80px; height: 80px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--rose-deep), var(--mauve));
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-display); font-size: 32px; color: var(--white); font-weight: 300;
+  box-shadow: 0 8px 24px rgba(212,120,154,0.3);
+}
+.profile-name { font-family: var(--font-display); font-size: 28px; font-weight: 300; color: var(--charcoal); }
+.profile-gender-badge {
+  display: inline-flex; align-items: center; gap: 5px;
+  background: var(--white); border-radius: 100px; padding: 5px 12px;
+  font-size: 11px; font-weight: 600; color: var(--rose-deep);
+  box-shadow: 0 2px 8px rgba(0,0,0,0.08); margin-top: 8px;
+}
+.profile-section { padding: 0 20px 16px; }
+.profile-item {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 14px 0; border-bottom: 1px solid var(--light-gray);
+  font-size: 14px; color: var(--charcoal); cursor: pointer;
+}
+.profile-item:last-child { border-bottom: none; }
+.profile-item-left { display: flex; align-items: center; gap: 10px; }
+.profile-item-left svg { width: 18px; height: 18px; color: var(--rose-deep); }
+.profile-item-right { display: flex; align-items: center; gap: 6px; color: var(--warm-gray); font-size: 13px; }
+.profile-item-right svg { width: 16px; height: 16px; }
+
+/* ─── PARTNER STATUS ─── */
+.partner-card {
+  background: var(--white); border-radius: var(--radius);
+  padding: 20px; margin-bottom: 16px; box-shadow: var(--shadow);
+  display: flex; align-items: center; gap: 16px;
+}
+.partner-avatar {
+  width: 52px; height: 52px; border-radius: 50%; flex-shrink: 0;
+  background: linear-gradient(135deg, #A8D8EA, #7BAFD4);
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-display); font-size: 22px; color: var(--white);
+}
+.partner-info { flex: 1; }
+.partner-name { font-size: 15px; font-weight: 600; color: var(--charcoal); }
+.partner-role { font-size: 11px; color: var(--warm-gray); margin-top: 2px; }
+.partner-mood { font-size: 11px; color: var(--rose-deep); margin-top: 4px; }
+.connected-badge {
+  display: flex; align-items: center; gap: 4px;
+  background: #EFFFEE; border-radius: 100px; padding: 4px 10px;
+  font-size: 10px; font-weight: 600; color: #2D7A3A;
+}
+.connected-dot { width: 6px; height: 6px; border-radius: 50%; background: #4CAF50; }
+
+/* ─── QUIZ ─── */
+.quiz-q { font-size: 15px; color: var(--charcoal); line-height: 1.6; margin-bottom: 20px; font-weight: 500; }
+.quiz-options { display: flex; flex-direction: column; gap: 10px; }
+.quiz-option {
+  padding: 14px 16px; border-radius: var(--radius-sm);
+  border: 1.5px solid var(--light-gray); background: var(--white);
+  font-family: var(--font-body); font-size: 13px; color: var(--charcoal);
+  cursor: pointer; text-align: left; transition: all 0.2s;
+}
+.quiz-option:active, .quiz-option.selected { border-color: var(--rose-deep); background: var(--rose-pale); color: var(--rose-deep); }
+
+/* ─── MODAL ─── */
+.modal-overlay {
+  position: fixed; inset: 0; background: rgba(45,34,40,0.5);
+  display: none; align-items: flex-end; z-index: 200; backdrop-filter: blur(4px);
+}
+.modal-overlay.open { display: flex; }
+.modal-sheet {
+  width: 100%; background: var(--white); border-radius: 28px 28px 0 0;
+  padding: 8px 20px 48px; max-height: 85vh; overflow-y: auto;
+  animation: slideUp 0.3s cubic-bezier(0.34,1.56,0.64,1);
+}
+@keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+.modal-handle { width: 40px; height: 4px; border-radius: 100px; background: var(--light-gray); margin: 8px auto 20px; }
+.modal-title { font-family: var(--font-display); font-size: 22px; font-weight: 400; margin-bottom: 20px; color: var(--charcoal); }
+
+/* ─── SVG CHART ─── */
+svg.chart { width: 100%; height: 100%; overflow: visible; }
+
+/* ─── SCROLLBAR ─── */
+.page-content::-webkit-scrollbar { display: none; }
+
+/* ─── TOAST ─── */
+.toast {
+  position: fixed; top: 60px; left: 50%; transform: translateX(-50%) translateY(-100px);
+  background: var(--charcoal); color: var(--white);
+  padding: 10px 20px; border-radius: 100px; font-size: 13px;
+  z-index: 300; transition: transform 0.3s ease; white-space: nowrap;
+}
+.toast.show { transform: translateX(-50%) translateY(0); }
+
+/* ─── PREGNANCY MODE ─── */
+.preg-card {
+  background: linear-gradient(135deg, #FFF4E6, #FFF8EE);
+  border-radius: var(--radius); padding: 20px; margin-bottom: 16px;
+  border: 1px solid #FFD9A8;
+}
+.preg-week-big { font-family: var(--font-display); font-size: 52px; font-weight: 300; color: #C47A2A; line-height: 1; }
+.preg-label { font-size: 12px; color: #9A6020; margin-top: 4px; }
+.preg-tip { font-size: 12px; color: #7A5018; line-height: 1.6; margin-top: 12px; background: rgba(255,255,255,0.7); padding: 12px; border-radius: 12px; }
+</style>
+</head>
+<body>
+
+<!-- SPLASH -->
+<div class="screen active" id="splash"></div>
+
+<!-- AUTH -->
+<div class="screen" id="auth">
+  <div class="auth-header">
+    <div class="auth-logo">
+      <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.5">
+        <path d="M12 21.593c-5.63-5.539-11-10.297-11-14.402C1 3.199 3.9 1 6.5 1 8.6 1 10.5 2.134 12 3.5c1.5-1.366 3.4-2.5 5.5-2.5C20.1 1 23 3.199 23 7.191c0 4.105-5.37 8.863-11 14.402z" fill="rgba(255,255,255,0.3)" stroke="white"/>
+      </svg>
+    </div>
+    <div class="auth-title">Bertaut</div>
+    <div class="auth-sub">Saling terhubung, saling menjaga</div>
+  </div>
+
+  <div class="auth-card">
+    <div class="auth-tabs">
+      <div class="auth-tab active" onclick="switchTab('login')">Masuk</div>
+      <div class="auth-tab" onclick="switchTab('register')">Daftar</div>
+    </div>
+
+    <!-- LOGIN -->
+    <div id="login-form">
+      <div class="form-group">
+        <label class="form-label">Nama Kamu</label>
+        <input class="form-input" id="login-name" type="text" placeholder="Nama panggilanmu...">
+      </div>
+      <div class="form-group">
+        <label class="form-label">PIN (4 digit)</label>
+        <input class="form-input" id="login-pin" type="password" inputmode="numeric" maxlength="4" placeholder="••••">
+      </div>
+      <button class="btn-primary" onclick="doLogin()">Masuk ke Bertaut</button>
+    </div>
+
+    <!-- REGISTER -->
+    <div id="register-form" style="display:none">
+      <div class="form-group">
+        <label class="form-label">Nama Panggilan</label>
+        <input class="form-input" id="reg-name" type="text" placeholder="Nama kamu...">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Jenis Kelamin</label>
+        <div class="gender-select">
+          <button class="gender-btn" id="gbtn-f" onclick="selectGender('female')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="8" r="5"/><line x1="12" y1="13" x2="12" y2="21"/><line x1="9" y1="18" x2="15" y2="18"/></svg>
+            Perempuan
+          </button>
+          <button class="gender-btn" id="gbtn-m" onclick="selectGender('male')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="10" cy="14" r="5"/><line x1="19" y1="5" x2="13.5" y2="10.5"/><polyline points="15 5 19 5 19 9"/></svg>
+            Laki-laki
+          </button>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Tanggal Mulai Pacaran</label>
+        <input class="form-input" id="reg-date" type="date">
+      </div>
+      <div class="form-group">
+        <label class="form-label">PIN (4 digit)</label>
+        <input class="form-input" id="reg-pin" type="password" inputmode="numeric" maxlength="4" placeholder="Buat PIN rahasiamu">
+      </div>
+      <button class="btn-primary" onclick="doRegister()">Buat Akun</button>
+      <div class="auth-pair-info">
+        💡 Setelah daftar, bagikan kode Bind kamu kepada pasangan agar akun kalian terhubung.
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div class="screen" id="main">
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div class="topbar-row">
+      <div>
+        <div class="topbar-greeting" id="topbar-greeting">Halo, sayang 🌸</div>
+        <div class="topbar-name" id="topbar-name">—</div>
+      </div>
+      <div class="topbar-avatar" id="topbar-avatar" onclick="navTo('profile')">B</div>
+    </div>
+  </div>
+
+  <!-- PAGES -->
+  <div class="page-content" id="page-home">
+    <!-- Bond Card -->
+    <div class="bond-card" id="bond-card">
+      <div style="font-size:11px;opacity:0.8;letter-spacing:1px;margin-bottom:8px">SUDAH BERSAMA SELAMA</div>
+      <div class="bond-duration" id="bond-duration">0 hari</div>
+      <div class="bond-label" id="bond-since">Sejak —</div>
+      <div class="bond-partners">
+        <div class="partner-pill">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="5"/><line x1="12" y1="13" x2="12" y2="21"/><line x1="9" y1="18" x2="15" y2="18"/></svg>
+          <span id="bond-female-name">—</span>
+        </div>
+        <div class="bond-heart">
+          <svg viewBox="0 0 24 24" fill="white" stroke="none"><path d="M12 21.593c-5.63-5.539-11-10.297-11-14.402C1 3.199 3.9 1 6.5 1 8.6 1 10.5 2.134 12 3.5c1.5-1.366 3.4-2.5 5.5-2.5C20.1 1 23 3.199 23 7.191c0 4.105-5.37 8.863-11 14.402z"/></svg>
+        </div>
+        <div class="partner-pill">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="14" r="5"/><line x1="19" y1="5" x2="13.5" y2="10.5"/><polyline points="15 5 19 5 19 9"/></svg>
+          <span id="bond-male-name">—</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Partner Status -->
+    <div id="partner-status-wrap"></div>
+
+    <!-- Mood Today -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">Mood Hari Ini</span>
+        <span style="font-size:11px;color:var(--warm-gray)" id="mood-date"></span>
+      </div>
+      <div class="card-body">
+        <div class="mood-grid">
+          <div class="mood-item" onclick="setMood('Bahagia',this)"><svg viewBox="0 0 36 36" fill="none"><circle cx="18" cy="18" r="17" fill="#FFD93D"/><circle cx="13" cy="16" r="2" fill="#333"/><circle cx="23" cy="16" r="2" fill="#333"/><path d="M12 22c1.5 3 8.5 3 10 0" stroke="#333" stroke-width="1.5" stroke-linecap="round"/></svg><span class="mood-label">Bahagia</span></div>
+          <div class="mood-item" onclick="setMood('Cinta',this)"><svg viewBox="0 0 36 36" fill="none"><circle cx="18" cy="18" r="17" fill="#FF8FAB"/><path d="M18 26s-8-5.5-8-10.5c0-3 2-4.5 4-4.5s3.5 1.5 4 3c.5-1.5 2-3 4-3s4 1.5 4 4.5c0 5-8 10.5-8 10.5z" fill="white"/></svg><span class="mood-label">Cinta</span></div>
+          <div class="mood-item" onclick="setMood('Biasa',this)"><svg viewBox="0 0 36 36" fill="none"><circle cx="18" cy="18" r="17" fill="#B8C7D9"/><circle cx="13" cy="16" r="2" fill="#333"/><circle cx="23" cy="16" r="2" fill="#333"/><line x1="13" y1="23" x2="23" y2="23" stroke="#333" stroke-width="1.5" stroke-linecap="round"/></svg><span class="mood-label">Biasa</span></div>
+          <div class="mood-item" onclick="setMood('Lelah',this)"><svg viewBox="0 0 36 36" fill="none"><circle cx="18" cy="18" r="17" fill="#A8B4C7"/><ellipse cx="13" cy="16" rx="2.5" ry="1.5" fill="#333"/><ellipse cx="23" cy="16" rx="2.5" ry="1.5" fill="#333"/><path d="M13 23c1.5-2 8.5-2 10 0" stroke="#333" stroke-width="1.5" stroke-linecap="round"/></svg><span class="mood-label">Lelah</span></div>
+          <div class="mood-item" onclick="setMood('Sedih',this)"><svg viewBox="0 0 36 36" fill="none"><circle cx="18" cy="18" r="17" fill="#7FB3D3"/><circle cx="13" cy="15" r="2" fill="#333"/><circle cx="23" cy="15" r="2" fill="#333"/><path d="M13 24c1.5-3 8.5-3 10 0" stroke="#333" stroke-width="1.5" stroke-linecap="round"/></svg><span class="mood-label">Sedih</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Know Each Other Quiz -->
+    <div class="quiz-card">
+      <div class="quiz-header">
+        <div class="quiz-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div>
+        <div class="quiz-meta">
+          <h3>Seberapa Kenal Kita?</h3>
+          <p>Tes pengetahuanmu tentang pasangan</p>
+        </div>
+      </div>
+      <div class="quiz-progress">
+        <div class="progress-bar"><div class="progress-fill" id="quiz-progress" style="width:30%"></div></div>
+        <div class="progress-text" id="quiz-progress-text">3 dari 10 pertanyaan</div>
+      </div>
+      <div style="padding:0 20px 20px">
+        <button class="btn-primary" style="margin-top:0" onclick="openQuizModal()">Lanjutkan Kuis</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAGE HEALTH -->
+  <div class="page-content" id="page-health" style="display:none">
+    <div class="section-title">Kesehatan Kita</div>
+
+    <!-- Mode Toggle -->
+    <div class="mode-toggle-wrap" id="female-mode-toggle" style="display:none">
+      <button class="mode-btn active" id="mode-cycle" onclick="setMode('cycle')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+        Siklus Normal
+      </button>
+      <button class="mode-btn" id="mode-preg" onclick="setMode('pregnancy')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 22c4.4 0 8-3.6 8-8V8a4 4 0 0 0-8 0v2a4 4 0 1 0 0 8v2c0 1.1.9 2 2 2z"/></svg>
+        Mode Hamil
+      </button>
+    </div>
+
+    <!-- Female Health -->
+    <div id="female-health" style="display:none">
+      <!-- Cycle Tracker -->
+      <div class="cycle-card" id="cycle-section">
+        <div class="cycle-phase-badge"><div class="dot"></div><span id="cycle-phase-label">Fase Folikuler</span></div>
+        <div style="font-size:13px;color:var(--warm-gray);margin-bottom:12px">Hari ke-<span id="cycle-day-num">7</span> dari <span id="cycle-length">28</span> hari siklus</div>
+        <div class="cycle-days-row" id="cycle-calendar"></div>
+        <div style="display:flex;gap:12px;margin-top:14px;flex-wrap:wrap">
+          <div style="display:flex;align-items:center;gap:5px;font-size:10px;color:var(--warm-gray)"><div style="width:10px;height:10px;border-radius:3px;background:var(--rose-deep)"></div>Menstruasi</div>
+          <div style="display:flex;align-items:center;gap:5px;font-size:10px;color:var(--warm-gray)"><div style="width:10px;height:10px;border-radius:3px;background:var(--rose-light)"></div>Subur</div>
+          <div style="display:flex;align-items:center;gap:5px;font-size:10px;color:var(--warm-gray)"><div style="width:10px;height:10px;border-radius:3px;background:var(--mauve)"></div>Ovulasi</div>
+        </div>
+      </div>
+
+      <!-- Hormone Chart Female -->
+      <div class="card">
+        <div class="card-header"><span class="card-title">Tracking Hormon</span></div>
+        <div class="card-body">
+          <div class="hormone-chart-wrap">
+            <svg class="chart" viewBox="0 0 300 100">
+              <defs>
+                <linearGradient id="estGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#E8A4B8" stop-opacity="0.4"/><stop offset="100%" stop-color="#E8A4B8" stop-opacity="0"/></linearGradient>
+                <linearGradient id="progGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#7BAFD4" stop-opacity="0.4"/><stop offset="100%" stop-color="#7BAFD4" stop-opacity="0"/></linearGradient>
+              </defs>
+              <path d="M0,80 C30,80 40,20 60,20 S90,80 120,80 S150,15 170,15 S200,80 230,80 S260,70 300,70" fill="url(#estGrad)" stroke="#E8A4B8" stroke-width="2"/>
+              <path d="M0,90 C40,90 80,90 120,90 S160,40 180,30 S210,30 240,50 S270,80 300,80" fill="url(#progGrad)" stroke="#7BAFD4" stroke-width="2"/>
+              <line x1="85" y1="0" x2="85" y2="100" stroke="#E8A4B8" stroke-width="0.5" stroke-dasharray="3"/>
+              <text x="86" y="10" font-size="7" fill="var(--warm-gray)">Ovulasi</text>
+            </svg>
+          </div>
+          <div class="hormone-labels">
+            <div class="hormone-label"><div class="swatch" style="background:#E8A4B8"></div>Estrogen</div>
+            <div class="hormone-label"><div class="swatch" style="background:#7BAFD4"></div>Progesteron</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pregnancy Mode -->
+      <div id="pregnancy-section" style="display:none">
+        <div class="preg-card">
+          <div style="font-size:11px;color:#9A6020;letter-spacing:1px;margin-bottom:6px">KEHAMILAN</div>
+          <div class="preg-week-big" id="preg-week">12</div>
+          <div class="preg-label">Minggu kehamilan</div>
+          <div style="display:flex;gap:8px;margin:12px 0">
+            <button class="btn-outline" style="background:rgba(255,255,255,0.7);border-color:#FFD9A8;color:#C47A2A;font-size:12px;margin:0;padding:8px" onclick="adjPreg(-1)">− Minggu</button>
+            <button class="btn-outline" style="background:rgba(255,255,255,0.7);border-color:#FFD9A8;color:#C47A2A;font-size:12px;margin:0;padding:8px" onclick="adjPreg(1)">+ Minggu</button>
+          </div>
+          <div class="preg-tip" id="preg-tip"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Male Health -->
+    <div id="male-health" style="display:none">
+      <!-- Hormone Chart Male -->
+      <div class="card">
+        <div class="card-header"><span class="card-title">Tracking Hormon Pria</span></div>
+        <div class="card-body">
+          <div class="hormone-chart-wrap">
+            <svg class="chart" viewBox="0 0 300 100">
+              <defs><linearGradient id="testGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#7BAFD4" stop-opacity="0.4"/><stop offset="100%" stop-color="#7BAFD4" stop-opacity="0"/></linearGradient></defs>
+              <path d="M0,30 C20,25 40,35 60,30 S90,20 120,25 S150,35 180,30 S210,25 240,30 S270,35 300,28" fill="url(#testGrad)" stroke="#7BAFD4" stroke-width="2"/>
+            </svg>
+          </div>
+          <div class="hormone-labels">
+            <div class="hormone-label"><div class="swatch" style="background:#7BAFD4"></div>Testosteron</div>
+            <div class="hormone-label"><div class="swatch" style="background:#A8D4A8"></div>FSH</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Health Tips - always visible -->
+    <div class="card">
+      <div class="card-header"><span class="card-title">Tips Kesehatan Reproduksi</span></div>
+      <div class="card-body" id="health-tips"></div>
+    </div>
+
+    <!-- Health Tracker Grid -->
+    <div class="health-grid">
+      <div class="health-chip">
+        <div class="health-chip-icon pink"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></div>
+        <h4>Detak Jantung</h4>
+        <p>72 bpm · normal</p>
+      </div>
+      <div class="health-chip">
+        <div class="health-chip-icon blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
+        <h4>Siklus Tidur</h4>
+        <p>7.5 jam · baik</p>
+      </div>
+      <div class="health-chip">
+        <div class="health-chip-icon pink"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 21 12 17.77 5.82 21 7 14.14 2 9.27l6.91-1.01z"/></svg></div>
+        <h4>Stres</h4>
+        <p>Sedang · jaga diri</p>
+      </div>
+      <div class="health-chip">
+        <div class="health-chip-icon blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></div>
+        <h4>Imunitas</h4>
+        <p>Baik · terjaga</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAGE PLAYLIST -->
+  <div class="page-content" id="page-playlist" style="display:none">
+    <div class="section-title">Playlist Kita</div>
+    <div class="card" style="padding:0;overflow:hidden">
+      <div style="padding:16px 20px;background:linear-gradient(135deg,var(--rose-pale),var(--blush));border-bottom:1px solid var(--rose-light)">
+        <div style="font-size:12px;color:var(--warm-gray);margin-bottom:10px">Tambah dari YouTube</div>
+        <input class="form-input" id="yt-url" type="url" placeholder="Paste link YouTube..." style="margin-bottom:8px">
+        <input class="form-input" id="yt-title" type="text" placeholder="Judul lagu..." style="margin-bottom:8px">
+        <button class="btn-primary" style="margin-top:0" onclick="addSong()">Tambah ke Playlist</button>
+      </div>
+    </div>
+    <div id="playlist-list" style="margin-top:6px"></div>
+  </div>
+
+  <!-- PAGE NOTES -->
+  <div class="page-content" id="page-notes" style="display:none">
+    <div class="section-title">Catatan Kita</div>
+    <div class="card">
+      <div class="card-body">
+        <div class="form-group">
+          <label class="form-label">Tulis Catatan</label>
+          <textarea class="form-input" id="note-input" placeholder="Tuliskan sesuatu untuk kita..."></textarea>
+        </div>
+        <button class="btn-primary" style="margin-top:0" onclick="addNote()">Simpan Catatan</button>
+      </div>
+    </div>
+    <div id="notes-list" style="margin-top:6px"></div>
+  </div>
+
+  <!-- PAGE PROFILE -->
+  <div class="page-content" id="page-profile" style="display:none">
+    <div class="profile-header">
+      <div class="profile-avatar-wrap">
+        <div class="profile-avatar" id="profile-avatar-big">B</div>
+      </div>
+      <div class="profile-name" id="profile-name-big">—</div>
+      <div>
+        <div class="profile-gender-badge" id="profile-gender-badge">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="12" height="12"><circle cx="12" cy="8" r="5"/><line x1="12" y1="13" x2="12" y2="21"/><line x1="9" y1="18" x2="15" y2="18"/></svg>
+          Perempuan
+        </div>
+      </div>
+    </div>
+
+    <!-- Bind Card -->
+    <div style="padding:0 0 16px">
+      <div class="bind-card">
+        <div style="font-size:11px;opacity:0.8;letter-spacing:1px">KODE BIND KAMU</div>
+        <div class="bind-code" id="my-bind-code">——</div>
+        <div class="bind-status"><div class="bind-dot"></div><span id="bind-status-text">Belum terhubung</span></div>
+        <button style="width:100%;padding:12px;background:rgba(255,255,255,0.2);border:1.5px solid rgba(255,255,255,0.4);border-radius:12px;color:white;font-family:var(--font-body);font-size:13px;font-weight:500;cursor:pointer;margin-top:16px" onclick="copyCode()">Salin Kode</button>
+      </div>
+      <div class="card" style="margin-top:0">
+        <div class="card-body">
+          <div style="font-size:12px;color:var(--warm-gray);margin-bottom:10px;font-weight:500">Masukkan kode pasanganmu</div>
+          <input class="form-input" id="partner-code-input" type="text" placeholder="Kode bind pasangan..." maxlength="6" style="text-transform:uppercase;letter-spacing:4px;font-size:18px;text-align:center">
+          <button class="btn-primary" onclick="bindPartner()" style="margin-top:10px">Hubungkan Pasangan</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="profile-section">
+      <div style="font-size:11px;font-weight:600;color:var(--warm-gray);letter-spacing:1px;text-transform:uppercase;margin-bottom:8px">Akun</div>
+      <div class="profile-item" onclick="editName()">
+        <div class="profile-item-left"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Ubah Nama</div>
+        <div class="profile-item-right"><span id="current-name-display">—</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg></div>
+      </div>
+      <div class="profile-item" onclick="editDate()">
+        <div class="profile-item-left"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>Tanggal Pacaran</div>
+        <div class="profile-item-right"><span id="current-date-display">—</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg></div>
+      </div>
+      <div class="profile-item" onclick="logout()" style="color:var(--rose-deep)">
+        <div class="profile-item-left" style="color:var(--rose-deep)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>Keluar</div>
+        <div class="profile-item-right"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BOTTOM NAV -->
+  <div class="bottom-nav">
+    <div class="nav-item active" id="nav-home" onclick="navTo('home')">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      <span class="nav-label">Beranda</span>
+    </div>
+    <div class="nav-item" id="nav-health" onclick="navTo('health')">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+      <span class="nav-label">Kesehatan</span>
+    </div>
+    <div class="nav-item" id="nav-playlist" onclick="navTo('playlist')">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+      <span class="nav-label">Musik</span>
+    </div>
+    <div class="nav-item" id="nav-notes" onclick="navTo('notes')">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+      <span class="nav-label">Catatan</span>
+    </div>
+    <div class="nav-item" id="nav-profile" onclick="navTo('profile')">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      <span class="nav-label">Profil</span>
+    </div>
+  </div>
+</div>
+
+<!-- QUIZ MODAL -->
+<div class="modal-overlay" id="quiz-modal" onclick="closeModal('quiz-modal')">
+  <div class="modal-sheet" onclick="e=>e.stopPropagation()">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Seberapa Kenal Kita? 💭</div>
+    <div id="quiz-content"></div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ─── STATE ───
+let state = {
+  users: {},
+  currentUser: null,
+  selectedGender: null,
+};
+
+// ─── LOCAL STORAGE ───
+function save() { localStorage.setItem('bertaut_v2', JSON.stringify(state)); }
+function load() {
+  const d = localStorage.getItem('bertaut_v2');
+  if (d) state = JSON.parse(d);
+}
+
+// ─── INIT ───
+load();
+setTimeout(() => {
+  document.getElementById('splash').innerHTML = `
+    <div class="splash-logo"><svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.5"><path d="M12 21.593c-5.63-5.539-11-10.297-11-14.402C1 3.199 3.9 1 6.5 1 8.6 1 10.5 2.134 12 3.5c1.5-1.366 3.4-2.5 5.5-2.5C20.1 1 23 3.199 23 7.191c0 4.105-5.37 8.863-11 14.402z" fill="rgba(255,255,255,0.3)" stroke="white"/></svg></div>
+    <div class="splash-title">Bertaut</div>
+    <div class="splash-sub">saling terhubung</div>`;
+  setTimeout(() => {
+    if (state.currentUser && state.users[state.currentUser]) {
+      showMain();
+    } else {
+      showScreen('auth');
+    }
+  }, 1600);
+}, 100);
+
+// ─── SCREENS ───
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+// ─── AUTH ───
+function switchTab(tab) {
+  document.querySelectorAll('.auth-tab').forEach((t,i) => t.classList.toggle('active', (i===0&&tab==='login')||(i===1&&tab==='register')));
+  document.getElementById('login-form').style.display = tab==='login'?'':'none';
+  document.getElementById('register-form').style.display = tab==='register'?'':'none';
+}
+
+function selectGender(g) {
+  state.selectedGender = g;
+  document.getElementById('gbtn-f').classList.toggle('selected', g==='female');
+  document.getElementById('gbtn-m').classList.toggle('selected', g==='male');
+}
+
+function doRegister() {
+  const name = document.getElementById('reg-name').value.trim();
+  const pin = document.getElementById('reg-pin').value;
+  const date = document.getElementById('reg-date').value;
+  const gender = state.selectedGender;
+  if (!name||!pin||!gender) { showToast('Lengkapi semua data'); return; }
+  const uid = name.toLowerCase().replace(/\s/g,'_') + '_' + Date.now();
+  const code = Math.random().toString(36).substr(2,6).toUpperCase();
+  state.users[uid] = { name, pin, gender, date, code, partnerId: null, mood: null, notes: [], playlist: [], pregnancyWeek: 12, healthMode: 'cycle', quizScore: 3 };
+  state.currentUser = uid;
+  save();
+  showMain();
+  showToast(`Selamat datang, ${name}! 🌸`);
+}
+
+function doLogin() {
+  const name = document.getElementById('login-name').value.trim();
+  const pin = document.getElementById('login-pin').value;
+  const user = Object.values(state.users).find(u => u.name.toLowerCase()===name.toLowerCase() && u.pin===pin);
+  if (!user) { showToast('Nama atau PIN salah'); return; }
+  const uid = Object.keys(state.users).find(k => state.users[k]===user);
+  state.currentUser = uid;
+  save();
+  showMain();
+}
+
+// ─── MAIN ───
+function showMain() {
+  showScreen('main');
+  updateUI();
+  renderHealthPage();
+  renderPlaylist();
+  renderNotes();
+}
+
+function user() { return state.users[state.currentUser]; }
+
+function updateUI() {
+  const u = user();
+  if (!u) return;
+  const hour = new Date().getHours();
+  const greet = hour < 12 ? 'Selamat pagi' : hour < 17 ? 'Selamat siang' : 'Selamat malam';
+  document.getElementById('topbar-greeting').textContent = `${greet} 🌸`;
+  document.getElementById('topbar-name').textContent = u.name;
+  document.getElementById('topbar-avatar').textContent = u.name[0].toUpperCase();
+  document.getElementById('profile-avatar-big').textContent = u.name[0].toUpperCase();
+  document.getElementById('profile-name-big').textContent = u.name;
+  document.getElementById('current-name-display').textContent = u.name;
+  const badge = document.getElementById('profile-gender-badge');
+  badge.innerHTML = u.gender==='female'
+    ? `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="12" height="12"><circle cx="12" cy="8" r="5"/><line x1="12" y1="13" x2="12" y2="21"/><line x1="9" y1="18" x2="15" y2="18"/></svg>Perempuan`
+    : `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="12" height="12"><circle cx="10" cy="14" r="5"/><line x1="19" y1="5" x2="13.5" y2="10.5"/><polyline points="15 5 19 5 19 9"/></svg>Laki-laki`;
+  // Bind code
+  document.getElementById('my-bind-code').textContent = u.code;
+  // Bond duration
+  if (u.date) {
+    const start = new Date(u.date);
+    const now = new Date();
+    const days = Math.floor((now - start) / 86400000);
+    const years = Math.floor(days/365), months = Math.floor((days%365)/30), rem = days%30;
+    let dur = '';
+    if (years>0) dur += years+'th ';
+    if (months>0) dur += months+'bl ';
+    dur += rem+'hr';
+    document.getElementById('bond-duration').textContent = dur;
+    document.getElementById('bond-since').textContent = 'Sejak ' + start.toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'});
+    document.getElementById('current-date-display').textContent = start.toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'});
+  }
+  // Partner info
+  const partner = u.partnerId ? state.users[u.partnerId] : null;
+  if (partner) {
+    document.getElementById('bind-status-text').textContent = `Terhubung dengan ${partner.name}`;
+    document.getElementById('bond-female-name').textContent = partner.gender==='female' ? partner.name : u.name;
+    document.getElementById('bond-male-name').textContent = partner.gender==='male' ? partner.name : u.name;
+    const pw = document.getElementById('partner-status-wrap');
+    pw.innerHTML = `<div class="partner-card">
+      <div class="partner-avatar">${partner.name[0].toUpperCase()}</div>
+      <div class="partner-info">
+        <div class="partner-name">${partner.name}</div>
+        <div class="partner-role">${partner.gender==='female'?'Perempuan':'Laki-laki'} · Pasanganmu</div>
+        ${partner.mood?`<div class="partner-mood">Mood: ${partner.mood}</div>`:''}
+      </div>
+      <div class="connected-badge"><div class="connected-dot"></div>Terhubung</div>
+    </div>`;
+  } else {
+    document.getElementById('bond-female-name').textContent = u.gender==='female' ? u.name : '—';
+    document.getElementById('bond-male-name').textContent = u.gender==='male' ? u.name : '—';
+    document.getElementById('partner-status-wrap').innerHTML = '';
+  }
+  // Mood date
+  document.getElementById('mood-date').textContent = new Date().toLocaleDateString('id-ID',{weekday:'short',day:'numeric',month:'short'});
+  // Quiz progress
+  const qp = Math.round(((u.quizScore||3)/10)*100);
+  document.getElementById('quiz-progress').style.width = qp+'%';
+  document.getElementById('quiz-progress-text').textContent = `${u.quizScore||3} dari 10 pertanyaan`;
+}
+
+// ─── NAV ───
+function navTo(page) {
+  ['home','health','playlist','notes','profile'].forEach(p => {
+    document.getElementById('page-'+p).style.display = p===page ? '' : 'none';
+    document.getElementById('nav-'+p).classList.toggle('active', p===page);
+  });
+  if (page==='health') renderHealthPage();
+  if (page==='playlist') renderPlaylist();
+  if (page==='notes') renderNotes();
+  if (page==='profile') updateUI();
+}
+
+// ─── MOOD ───
+function setMood(mood, el) {
+  document.querySelectorAll('.mood-item').forEach(m => m.classList.remove('selected'));
+  el.classList.add('selected');
+  user().mood = mood;
+  save();
+  showToast(`Mood "${mood}" tersimpan 💕`);
+  updateUI();
+}
+
+// ─── HEALTH ───
+function renderHealthPage() {
+  const u = user();
+  const isFemale = u.gender === 'female';
+  document.getElementById('female-mode-toggle').style.display = isFemale ? 'flex' : 'none';
+  document.getElementById('female-health').style.display = isFemale ? '' : 'none';
+  document.getElementById('male-health').style.display = isFemale ? 'none' : '';
+  if (isFemale) {
+    renderCycleCalendar();
+    renderPregnancy();
+    setMode(u.healthMode || 'cycle', true);
+  }
+  renderHealthTips();
+}
+
+function setMode(mode, silent) {
+  const u = user();
+  u.healthMode = mode;
+  if (!silent) save();
+  document.getElementById('mode-cycle').classList.toggle('active', mode==='cycle');
+  document.getElementById('mode-preg').classList.toggle('active', mode==='pregnancy');
+  document.getElementById('cycle-section').style.display = mode==='cycle' ? '' : 'none';
+  document.getElementById('pregnancy-section').style.display = mode==='pregnancy' ? '' : 'none';
+}
+
+function renderCycleCalendar() {
+  const today = new Date().getDate();
+  const cycleDay = ((today - 1) % 28) + 1;
+  document.getElementById('cycle-day-num').textContent = cycleDay;
+  let phase = '';
+  if (cycleDay <= 5) phase = 'Fase Menstruasi';
+  else if (cycleDay <= 13) phase = 'Fase Folikuler';
+  else if (cycleDay === 14) phase = 'Ovulasi';
+  else phase = 'Fase Luteal';
+  document.getElementById('cycle-phase-label').textContent = phase;
+  const cal = document.getElementById('cycle-calendar');
+  cal.innerHTML = '';
+  for (let d = 1; d <= 28; d++) {
+    let cls = 'cycle-day';
+    if (d === cycleDay) cls += ' today';
+    else if (d <= 5) cls += ' period';
+    else if (d >= 11 && d <= 16) cls += ' fertile';
+    else if (d === 14) cls += ' ovulation';
+    cal.innerHTML += `<div class="${cls}"><span class="cycle-day-num">${d}</span><div class="cycle-day-dot"></div></div>`;
+  }
+}
+
+function adjPreg(n) {
+  const u = user();
+  u.pregnancyWeek = Math.max(1, Math.min(42, (u.pregnancyWeek||12) + n));
+  save();
+  renderPregnancy();
+}
+
+const pregTips = {
+  1:"Selamat! Trimester pertama dimulai. Konsumsi asam folat setiap hari.",
+  4:"Jantung bayi mulai berdetak. Hindari kafein berlebih.",
+  8:"Semua organ utama mulai terbentuk. Mual pagi hari normal.",
+  12:"Masuk trimester kedua! Risiko keguguran berkurang. Energi meningkat.",
+  16:"Bayi mulai bergerak. Konsumsi kalsium dan zat besi cukup.",
+  20:"USG pertengahan kehamilan. Bisa tahu jenis kelamin bayi!",
+  24:"Paru-paru bayi berkembang. Tidur miring kiri membantu sirkulasi.",
+  28:"Trimester ketiga dimulai! Kontrol kehamilan lebih sering.",
+  32:"Bayi sudah bisa membuka mata. Posisi tidur miring kiri.",
+  36:"Bayi sudah turun ke posisi lahir. Persiapkan tas rumah sakit.",
+  40:"Waktunya! Segera ke rumah sakit jika kontraksi teratur."
+};
+function renderPregnancy() {
+  const u = user();
+  const w = u.pregnancyWeek || 12;
+  document.getElementById('preg-week').textContent = w;
+  const keys = Object.keys(pregTips).map(Number).sort((a,b)=>a-b);
+  let tip = pregTips[40];
+  for (const k of keys) { if (w >= k) tip = pregTips[k]; }
+  document.getElementById('preg-tip').textContent = `💡 ${tip}`;
+}
+
+const tipsFemale = [
+  {t:"Istirahat cukup",d:"Tidur 7–9 jam per malam menjaga keseimbangan hormon estrogen dan progesteron."},
+  {t:"Kelola stres",d:"Stres berlebih dapat mengganggu siklus menstruasi. Coba meditasi atau yoga ringan."},
+  {t:"Nutrisi seimbang",d:"Konsumsi zat besi, kalsium, dan folat untuk mendukung kesehatan reproduksi."},
+  {t:"Olahraga teratur",d:"30 menit aktivitas sedang per hari membantu mengatur siklus dan meningkatkan mood."},
+];
+const tipsMale = [
+  {t:"Hindari panas berlebih",d:"Suhu tinggi dapat mengurangi kualitas sperma. Hindari sauna atau celana terlalu ketat."},
+  {t:"Konsumsi zinc",d:"Zinc penting untuk produksi testosteron dan kualitas sperma. Sumber: kacang, daging merah."},
+  {t:"Olahraga teratur",d:"Latihan beban moderat meningkatkan kadar testosteron dan vitalitas."},
+  {t:"Batasi alkohol",d:"Alkohol berlebih menurunkan produksi hormon dan kualitas sperma."},
+];
+function renderHealthTips() {
+  const u = user();
+  const tips = u.gender==='female' ? tipsFemale : tipsMale;
+  document.getElementById('health-tips').innerHTML = tips.map((t,i)=>`
+    <div class="tip-card"><div class="tip-num">0${i+1}</div><div class="tip-text"><strong>${t.t}</strong>${t.d}</div></div>`).join('');
+}
+
+// ─── PLAYLIST ───
+const defaultPlaylist = [
+  {title:"Sampai Jua – Afgan",url:"https://youtu.be/example1",by:"Kamu",id:1},
+  {title:"Lucky – Jason Mraz ft. Colbie Caillat",url:"https://youtu.be/example2",by:"Pasangan",id:2},
+];
+function renderPlaylist() {
+  const u = user();
+  if (!u.playlist || u.playlist.length === 0) u.playlist = [...defaultPlaylist];
+  const list = document.getElementById('playlist-list');
+  list.innerHTML = u.playlist.map((s,i)=>`
+    <div class="playlist-item">
+      <div class="playlist-thumb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+      <div class="playlist-info">
+        <div class="playlist-title">${s.title}</div>
+        <div class="playlist-sub playlist-added">Ditambah oleh ${s.by}</div>
+      </div>
+      <button class="play-btn" onclick="playSong('${s.url}','${s.title}')"><svg viewBox="0 0 24 24" fill="white"><polygon points="5 3 19 12 5 21 5 3"/></svg></button>
+    </div>`).join('');
+}
+function addSong() {
+  const url = document.getElementById('yt-url').value.trim();
+  const title = document.getElementById('yt-title').value.trim();
+  if (!title) { showToast('Masukkan judul lagu'); return; }
+  const u = user();
+  if (!u.playlist) u.playlist = [];
+  u.playlist.unshift({title, url: url||'#', by: u.name, id: Date.now()});
+  save(); renderPlaylist();
+  document.getElementById('yt-url').value=''; document.getElementById('yt-title').value='';
+  showToast('Lagu ditambahkan! 🎵');
+}
+function playSong(url, title) {
+  if (url && url !== '#' && url !== 'https://youtu.be/example1' && url !== 'https://youtu.be/example2') {
+    window.open(url, '_blank');
+  } else {
+    showToast(`♪ ${title}`);
+  }
+}
+
+// ─── NOTES ───
+function renderNotes() {
+  const u = user();
+  if (!u.notes) u.notes = [];
+  const list = document.getElementById('notes-list');
+  if (u.notes.length === 0) {
+    list.innerHTML = `<div style="text-align:center;padding:30px;color:var(--warm-gray);font-size:13px">Belum ada catatan. Tuliskan sesuatu yang bermakna 💕</div>`;
+    return;
+  }
+  list.innerHTML = u.notes.slice().reverse().map(n=>`
+    <div class="note-item">
+      <div class="note-date">${new Date(n.ts).toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</div>
+      <div class="note-text">${n.text}</div>
+      <div class="note-author">— ${n.by}</div>
+    </div>`).join('');
+}
+function addNote() {
+  const text = document.getElementById('note-input').value.trim();
+  if (!text) { showToast('Tulis sesuatu dulu'); return; }
+  const u = user();
+  if (!u.notes) u.notes = [];
+  u.notes.push({text, by: u.name, ts: Date.now()});
+  save(); renderNotes();
+  document.getElementById('note-input').value = '';
+  showToast('Catatan tersimpan 📝');
+  // share to partner
+  if (u.partnerId && state.users[u.partnerId]) {
+    if (!state.users[u.partnerId].notes) state.users[u.partnerId].notes = [];
+    state.users[u.partnerId].notes.push({text, by: u.name, ts: Date.now(), shared: true});
+    save();
+  }
+}
+
+// ─── BIND ───
+function bindPartner() {
+  const code = document.getElementById('partner-code-input').value.trim().toUpperCase();
+  if (!code) return;
+  const partnerEntry = Object.entries(state.users).find(([k,v]) => v.code === code && k !== state.currentUser);
+  if (!partnerEntry) { showToast('Kode tidak ditemukan'); return; }
+  const [pid, puser] = partnerEntry;
+  // gender check
+  const u = user();
+  if (u.gender === puser.gender) { showToast('Pasangan harus berbeda gender'); return; }
+  u.partnerId = pid;
+  puser.partnerId = state.currentUser;
+  save();
+  updateUI();
+  showToast(`Terhubung dengan ${puser.name}! 💕`);
+  document.getElementById('partner-code-input').value = '';
+}
+function copyCode() {
+  const code = user().code;
+  if (navigator.clipboard) navigator.clipboard.writeText(code);
+  showToast(`Kode ${code} disalin!`);
+}
+
+// ─── QUIZ ───
+const quizQuestions = [
+  {q:"Apa makanan favorit pasanganmu?", o:["Pizza","Nasi goreng","Soto","Ramen"]},
+  {q:"Apa yang membuat pasanganmu bahagia?", o:["Hadiah","Waktu bersama","Kata-kata manis","Pelukan"]},
+  {q:"Apa hobi tersembunyi pasanganmu?", o:["Menulis","Memasak","Melukis","Bermain game"]},
+  {q:"Film genre apa yang paling disukai pasanganmu?", o:["Romantis","Komedi","Thriller","Animasi"]},
+  {q:"Bagaimana cara pasanganmu melepas stres?", o:["Tidur","Jalan-jalan","Mendengar musik","Curhat"]},
+  {q:"Apa impian terbesar pasanganmu?", o:["Keliling dunia","Punya rumah","Karir sukses","Keluarga bahagia"]},
+  {q:"Apa yang pertama kali diperhatikan pasanganmu pada seseorang?", o:["Mata","Senyum","Cara bicara","Sikap"]},
+  {q:"Berapa lama pasanganmu bisa tidur di hari libur?", o:["4–6 jam","6–8 jam","8–10 jam","10+ jam"]},
+  {q:"Apa bahasa cinta utama pasanganmu?", o:["Kata afirmasi","Hadiah","Sentuhan","Waktu berkualitas"]},
+  {q:"Di mana tempat kencan ideal pasanganmu?", o:["Pantai","Pegunungan","Kafe cozy","Rumah saja"]},
+];
+let currentQ = 0;
+function openQuizModal() {
+  currentQ = 0;
+  renderQuiz();
+  document.getElementById('quiz-modal').classList.add('open');
+}
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+function renderQuiz() {
+  const q = quizQuestions[currentQ];
+  document.getElementById('quiz-content').innerHTML = `
+    <div style="font-size:10px;color:var(--warm-gray);letter-spacing:1px;margin-bottom:12px">PERTANYAAN ${currentQ+1} DARI ${quizQuestions.length}</div>
+    <div class="progress-bar" style="margin-bottom:20px"><div class="progress-fill" style="width:${((currentQ+1)/quizQuestions.length)*100}%"></div></div>
+    <div class="quiz-q">${q.q}</div>
+    <div class="quiz-options">${q.o.map(opt=>`<button class="quiz-option" onclick="answerQuiz(this,'${opt}')">${opt}</button>`).join('')}</div>`;
+}
+function answerQuiz(el, ans) {
+  el.classList.add('selected');
+  setTimeout(() => {
+    currentQ++;
+    const u = user();
+    if (currentQ >= quizQuestions.length) {
+      u.quizScore = quizQuestions.length;
+      save(); updateUI(); closeModal('quiz-modal');
+      showToast('Kuis selesai! Kamu mengenal pasanganmu dengan baik 💕');
+    } else {
+      u.quizScore = currentQ;
+      save(); updateUI();
+      renderQuiz();
+    }
+  }, 300);
+}
+
+// ─── PROFILE ───
+function editName() {
+  const newName = prompt('Nama baru kamu:', user().name);
+  if (newName && newName.trim()) {
+    user().name = newName.trim(); save(); updateUI(); showToast('Nama diperbarui');
+  }
+}
+function editDate() {
+  const newDate = prompt('Tanggal mulai pacaran (YYYY-MM-DD):', user().date || '');
+  if (newDate) { user().date = newDate; save(); updateUI(); showToast('Tanggal diperbarui'); }
+}
+function logout() {
+  if (confirm('Yakin ingin keluar?')) { state.currentUser = null; save(); showScreen('auth'); }
+}
+
+// ─── TOAST ───
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// ─── PWA ───
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+
+// Init nav
+navTo('home');
+</script>
+</body>
+</html>
